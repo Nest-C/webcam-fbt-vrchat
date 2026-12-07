@@ -73,3 +73,21 @@ Smoothing can be tuned in `fbt_config.json`:
 - One camera can't see depth well, so forward/back leg movement is weaker than side-to-side. Sitting, lying down and spinning around are unreliable.
 - If a body part goes out of view, its tracker holds its last good position.
 - Higher camera FPS means less latency. A 60 fps webcam helps a lot.
+
+## For developers: how the code is organised
+
+`webcam_fbt.py` is only the starting point. The code lives in `fbt/`, one job per file, in the order a frame flows through:
+
+| File | Job |
+|---|---|
+| `fbt/camera.py` | Grab the newest webcam frame (background thread), rotate it |
+| `fbt/pose_detector.py` | Run MediaPipe, return a `Pose` (3D points, image points, visibility) |
+| `fbt/pose_math.py` | Coordinate conversion to Unity, rotations, Euler angles, jitter smoothing |
+| `fbt/body.py` | Where each tracker sits on the body, height + tilt calibration |
+| `fbt/vrchat_osc.py` | Send trackers to VRChat, hold the last good pose when a limb is hidden |
+| `fbt/preview.py` | Skeleton window and key presses |
+| `fbt/app.py` | The main loop that ties the steps together |
+| `fbt/config.py` | `fbt_config.json` and command line options |
+| `fbt/landmarks.py` | Landmark names and the tracker list (VRChat slots 1–8) |
+
+Run the tests with `python -m pytest tests`. They check the math without a webcam or VRChat.
